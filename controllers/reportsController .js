@@ -601,6 +601,7 @@ exports.getStoresMovmentSummaryInPeriod = catchAsync(async (req, res, next) => {
 
 			groupedstoresById.forEach((el) => {
 				let total_cash = 0;
+				let consumed_amount = 0;
 				let incomeAmount =
 					incomes.filter((ele) => ele.store_id === el.store_id)[0]
 						?.total_amount || 0;
@@ -634,10 +635,13 @@ exports.getStoresMovmentSummaryInPeriod = catchAsync(async (req, res, next) => {
 				el.data.forEach((ele) => {
 					total_cash =
 						total_cash + (+ele.prev_value - +ele.curr_value) * ele.price;
+					// daily (prev - curr) summed: unaffected by where a quantity deduction falls
+					consumed_amount = consumed_amount + (+ele.prev_value - +ele.curr_value);
 				});
 
 				el.income = +incomeAmount + +surplusAmount;
 				el.income_value = +incomeValue + +surplusValue;
+				el.consumed_amount = consumed_amount;
 				el.quantityDeduction = +quantityDeductionAmount;
 				el.quantityDeduction_value = +quantityDeductionValue;
 				el.calibration = +calibrationAmount;
@@ -709,23 +713,18 @@ exports.getStoresMovmentSummaryInPeriod = catchAsync(async (req, res, next) => {
 						+minDateData.prev_value + +group.income + +group.calibration,
 					store: `${group.data[0]["store.name"]} - ${group.data[0]["store.substance.name"]}`,
 					cashSalesAmount:
-						+minDateData.prev_value +
+						+group.consumed_amount +
 						+group.income -
-						+maxDateData.curr_value -
 						+group.others -
-						// +group.quantityDeduction -
 						+group.branchWithdrawals,
-					// + +group.coverd_credit_sales_amount,
 					total_cash: group.total_cash,
-					totalSpend:
-						+minDateData.prev_value +
-						+group.income +
-						+group.calibration -
-						// group.quantityDeduction -
-						+maxDateData.curr_value,
+					totalSpend: +group.consumed_amount + +group.income + +group.calibration,
 					quantityDeduction: +group.quantityDeduction,
 					quantityDeduction_value: +group.quantityDeduction_value,
-					final_value: +maxDateData.curr_value - +group.quantityDeduction,
+					final_value:
+						+minDateData.prev_value -
+						+group.consumed_amount -
+						+group.quantityDeduction,
 				};
 			});
 
