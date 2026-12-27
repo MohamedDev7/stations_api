@@ -115,14 +115,44 @@ exports.addCreditSalesSettlement = catchAsync(async (req, res, next) => {
 				},
 			});
 			if (closedRecord) {
-				return next(
-					new AppError("الشهر مغلق لهذه المحطة، لا يمكن إضافة إيداع.", 403)
+				throw new AppError("الشهر مغلق لهذه المحطة، لا يمكن إضافة إيداع.", 403);
+			}
+			const requestedIds = [
+				...new Set(
+					(Array.isArray(req.body.items) ? req.body.items : [])
+						.map(Number)
+						.filter((id) => !Number.isNaN(id))
+				),
+			];
+			if (requestedIds.length === 0) {
+				throw new AppError("يرجى تحديد مبيعات آجلة للسداد.", 400);
+			}
+			const validCreditSales = await CreditSaleModel.findAll({
+				where: {
+					id: { [Op.in]: requestedIds },
+					station_id: req.body.station,
+					store_id: req.body.store,
+					client_id: req.body.client,
+					isSettled: false,
+				},
+				transaction: t,
+				raw: true,
+			});
+			if (validCreditSales.length !== requestedIds.length) {
+				throw new AppError(
+					"بعض المبيعات الآجلة المحددة غير صالحة أو لا تتبع نفس المحطة أو المخزن أو العميل أو تم سدادها مسبقاً.",
+					400
 				);
 			}
+			const validIds = validCreditSales.map((item) => item.id);
+			const calculatedAmount = validCreditSales.reduce(
+				(sum, item) => sum + Number(item.amount) * Number(item.price),
+				0
+			);
 			const settlement = await CreditSaleSettlementModel.create(
 				{
 					date: req.body.date,
-					amount: req.body.amount,
+					amount: calculatedAmount,
 					station_id: req.body.station,
 					client_id: req.body.client,
 					store_id: req.body.store,
@@ -139,7 +169,11 @@ exports.addCreditSalesSettlement = catchAsync(async (req, res, next) => {
 				},
 				{
 					where: {
-						id: { [Op.in]: req.body.items },
+						id: { [Op.in]: validIds },
+						station_id: req.body.station,
+						store_id: req.body.store,
+						client_id: req.body.client,
+						isSettled: false,
 					},
 					transaction: t,
 				}
@@ -147,20 +181,22 @@ exports.addCreditSalesSettlement = catchAsync(async (req, res, next) => {
 
 			if (req.body.type === "خصم كمية") {
 				await OtherModel.bulkCreate(
-					req.body.itemsArr.map((el) => {
-						return {
-							station_id: req.body.station,
-							movment_id: req.body.movment,
-							shift_id: req.body.shift,
-							store_id: req.body.selectedClientStore,
-							amount: Math.ceil(el.newAmount),
-							title: el.title,
-							type: "settlement",
-							price: el.realPrice,
-							employee_id: "0",
-							settlement_id: settlement.id,
-						};
-					}),
+					(req.body.itemsArr || [])
+						.filter((el) => validIds.includes(+el.id))
+						.map((el) => {
+							return {
+								station_id: req.body.station,
+								movment_id: req.body.movment,
+								shift_id: req.body.shift,
+								store_id: req.body.selectedClientStore,
+								amount: Math.ceil(el.newAmount),
+								title: el.title,
+								type: "settlement",
+								price: el.realPrice,
+								employee_id: "0",
+								settlement_id: settlement.id,
+							};
+						}),
 					{ transaction: t }
 				);
 			}
@@ -169,6 +205,9 @@ exports.addCreditSalesSettlement = catchAsync(async (req, res, next) => {
 			state: "success",
 		});
 	} catch (error) {
+		if (error instanceof AppError) {
+			return next(error);
+		}
 		return next(new AppError(error, 500));
 	}
 });
