@@ -58,6 +58,7 @@ const corsOptions = {
 const app = express();
 app.use(cors(corsOptions));
 app.use(express.json());
+app.use(authController.checkAppVersion);
 
 // SESSION MIDDLEWARE COMMENTED OUT - Using JWT tokens instead
 // app.use(

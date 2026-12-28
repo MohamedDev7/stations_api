@@ -5,8 +5,30 @@ const AppError = require("../utils/appError");
 const { getModel } = require("../utils/modelSelect");
 const { raw } = require("mysql2");
 
+exports.checkAppVersion = (req, res, next) => {
+	if (req.method === "OPTIONS") {
+		return next();
+	}
+
+	const requiredVersion = process.env.APP_VERSION;
+	if (!requiredVersion) {
+		return next();
+	}
+
+	const clientVersion = req.headers.appversion;
+	if (clientVersion !== requiredVersion) {
+		return next(
+			new AppError(
+				`نسخة البرنامج غير متطابقة مع السيرفر.\nاصدار السيرفر: ${requiredVersion}\nاصدار البرنامج: ${clientVersion || "غير محدد"}\nيرجى تحديث البرنامج.`,
+				426
+			)
+		);
+	}
+
+	return next();
+};
+
 exports.login = catchAsync(async (req, res, next) => {
-	const AppVersion = process.env.APP_VERSION;
 	try {
 		const year = process.env.YEAR;
 		const UserModel = getModel(year, "user");
@@ -21,15 +43,6 @@ exports.login = catchAsync(async (req, res, next) => {
 				username: req.body.username,
 			},
 		});
-		// if (req.headers.appversion !== AppVersion) {
-		// 	return next(
-		// 		new AppError(
-		// 			`اصدار السيرفر ${AppVersion}\n اصدار البرنامج ${req.headers.appversion}`,
-
-		// 			401
-		// 		)
-		// 	);
-		// }
 		if (!user) {
 			return next(new AppError("المستخدم غير موجود", 404));
 		}
