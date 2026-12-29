@@ -5103,10 +5103,10 @@ exports.getAnnualStocktakingReport = catchAsync(async (req, res, next) => {
 					is_annual_stocktaking: 0,
 				},
 				attributes: [
-					"substance_id",
+					"store_id",
 					[req.db.fn("SUM", req.db.col("amount")), "total_amount"],
 				],
-				group: ["substance_id"],
+				group: ["store_id"],
 				raw: true,
 				transaction: t,
 			});
@@ -5260,9 +5260,12 @@ exports.getAnnualStocktakingReport = catchAsync(async (req, res, next) => {
 					const calibration =
 						calibrations.find((ele) => ele.store_id === substance.id)
 							?.total_amount || 0;
-					const deficitAmount =
-						deficits.find((ele) => ele.substance_id === substance.id)
-							?.total_amount || 0;
+					const cashStoreIds = stores
+						.filter((s) => s.substance_id === substance.id && s.type === "نقدي")
+						.map((s) => s.id);
+					const deficitAmount = deficits
+						.filter((ele) => cashStoreIds.includes(ele.store_id))
+						.reduce((sum, ele) => sum + (+ele.total_amount || 0), 0);
 
 					const prev_value =
 						sumBySubstance.find((el) => el.substance_id === substance.id)
