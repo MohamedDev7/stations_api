@@ -44,7 +44,7 @@ function defineDispenserMovmentModel(sequelize, models) {
 		},
 
 		price: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 		},
 		is_active: {

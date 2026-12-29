@@ -31,7 +31,7 @@ function defineStoreMovmentModel(sequelize, models) {
 			allowNull: false,
 		},
 		price: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 		},
 		state: {

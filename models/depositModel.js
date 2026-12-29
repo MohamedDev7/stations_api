@@ -10,7 +10,7 @@ function defineDepositModel(sequelize, models) {
 			allowNull: false,
 		},
 		amount: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 		},
 		bank_id: {

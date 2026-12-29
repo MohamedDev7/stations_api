@@ -19,11 +19,11 @@ function defineStocktakingModel(sequelize, models) {
 			allowNull: false,
 		},
 		prev_price: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 		},
 		curr_price: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 		},
 		prev_value: {

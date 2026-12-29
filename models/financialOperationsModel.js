@@ -7,12 +7,12 @@ function defineFinancialOperationsModel(sequelize, models) {
 			allowNull: false,
 		},
 		debtor: {
-			type: DataTypes.DECIMAL(10, 2),
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 			defaultValue: 0,
 		},
 		creditor: {
-			type: DataTypes.DECIMAL(10, 2),
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 			defaultValue: 0,
 		},

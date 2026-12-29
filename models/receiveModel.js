@@ -11,7 +11,7 @@ function defineReceiveModel(sequelize, models) {
 			allowNull: false,
 		},
 		amount: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 		},
 		employee_id: {

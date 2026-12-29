@@ -16,11 +16,11 @@ function defineSubstancePriceMovmentModel(sequelize) {
 				type: DataTypes.DATEONLY,
 			},
 			price: {
-				type: DataTypes.BIGINT,
+				type: DataTypes.DECIMAL(18, 2),
 				allowNull: false,
 			},
 			prev_price: {
-				type: DataTypes.BIGINT,
+				type: DataTypes.DECIMAL(18, 2),
 				allowNull: false,
 			},
 			number: { type: DataTypes.INTEGER, allowNull: false },

@@ -13,11 +13,11 @@ function definePriceMovmentEntriesModel(sequelize, models) {
 			allowNull: false,
 		},
 		creditor: {
-			type: DataTypes.BIGINT,
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 		},
 		debtor: {
-			type: DataTypes.BIGINT,
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 		},
 		store_id: {
@@ -25,11 +25,11 @@ function definePriceMovmentEntriesModel(sequelize, models) {
 			allowNull: false,
 		},
 		prev_price: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 		},
 		curr_price: {
-			type: DataTypes.INTEGER,
+			type: DataTypes.DECIMAL(18, 2),
 			allowNull: false,
 		},
 		amount: {

@@ -1,17 +1,7 @@
-const {
-	sequelizeStations2025,
-	sequelizeStations2026,
-} = require("../connection");
+const { dbConnections, getYearConnection } = require("../connection");
 
-const sequelizeStations = sequelizeStations2026; // Default for current year
-
-// Map of year to database connection
-const dbConnections = {
-	stations: sequelizeStations,
-	"stations-2025": sequelizeStations2025,
-	"stations-2026": sequelizeStations2026,
-	// Add more years here as needed
-};
+const defaultYear = process.env.YEAR || "2026";
+const sequelizeStations = getYearConnection(defaultYear); // Default for current year
 
 // Middleware to read year from request and set db connection
 exports.selectDbMiddleware = (req, res, next) => {

@@ -1,9 +1,6 @@
 // modelSelector.js
 
-const {
-	sequelizeStations2025,
-	sequelizeStations2026,
-} = require("../connection");
+const { dbConnections, availableYears } = require("../connection");
 const defineStationModel = require("../models/stationModel");
 const defineShiftModel = require("../models/shiftModel");
 const defineStoreModel = require("../models/storeModel");
@@ -288,10 +285,13 @@ function initModels(sequelize) {
 	};
 }
 
-const models = {
-	"stations-2025": initModels(sequelizeStations2025),
-	"stations-2026": initModels(sequelizeStations2026),
-};
+const models = {};
+for (const year of availableYears) {
+	const dbKey = `stations-${year}`;
+	if (dbConnections[dbKey]) {
+		models[dbKey] = initModels(dbConnections[dbKey]);
+	}
+}
 
 function getModel(year, modelName) {
 	const dbKey = `stations-${year}`;

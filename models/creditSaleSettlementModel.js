@@ -21,7 +21,7 @@ function defineCreditSaleSettlementModel(sequelize, models) {
 				allowNull: false,
 			},
 			amount: {
-				type: DataTypes.BIGINT,
+				type: DataTypes.DECIMAL(18, 2),
 				allowNull: false,
 			},
 			date: {
