@@ -5120,6 +5120,25 @@ exports.getAnnualStocktakingReport = catchAsync(async (req, res, next) => {
 				el.total_amount =
 					+el.total_amount + (+surplus || 0) + (+calibration || 0);
 			});
+			const cashStoreIdsSet = new Set(
+				stores.filter((s) => s.type === "نقدي").map((s) => +s.id),
+			);
+			cashStoreIdsSet.forEach((storeId) => {
+				if (!incomes.some((el) => +el.store_id === storeId)) {
+					const surplus =
+						+surpluses.find((ele) => +ele.store_id === storeId)
+							?.total_amount || 0;
+					const calibration =
+						+calibrations.find((ele) => +ele.store_id === storeId)
+							?.total_amount || 0;
+					if (surplus !== 0 || calibration !== 0) {
+						incomes.push({
+							store_id: storeId,
+							total_amount: surplus + calibration,
+						});
+					}
+				}
+			});
 			// Get others
 			const others = await OtherModel.findAll({
 				where: {
