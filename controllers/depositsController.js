@@ -76,7 +76,7 @@ exports.getLastDepositByStationId = catchAsync(async (req, res, next) => {
 				station_id: req.params.station_id,
 			},
 			order: [
-				["date", "DESC"],
+				["invoice_date", "DESC"],
 				["id", "DESC"],
 			],
 		});
